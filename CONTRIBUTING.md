@@ -78,12 +78,11 @@ references so it loads only when needed.
 **Match the surrounding style.** Comments in `src/agent/` are mixed
 Chinese/English; follow whatever the file you are editing already does.
 
-**Test before submitting.** There is no automated suite. Run the app
-(`docker compose up`), create a project, load the bundled Madison example, and
-confirm a real run completes end to end.
+**Test before submitting.** Run `pytest -q tests`, then run the app
+(`bash install.sh` or `install.ps1`), create a project, load the bundled
+Madison example, and confirm a real run completes end to end.
 
-**Do not commit secrets.** API keys belong in `.env` or the in-app Settings
-panel, never in the repository. Check your diff before pushing.
+**Do not commit secrets.** API keys belong in the in-app Settings panel, never in the repository. Check your diff before pushing.
 
 ## Reporting a security issue
 

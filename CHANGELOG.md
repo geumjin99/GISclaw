@@ -2,6 +2,10 @@
 
 The paper's reference implementation stays on the `paper-v2` branch (tag `v2-gsis-submission`).
 
+## 2.0.2 — 2026-12-03
+
+- Some fixes.
+
 ## 2.0.1 — 2026-09-06
 
 - Some fixes.

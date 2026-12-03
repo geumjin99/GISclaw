@@ -158,17 +158,19 @@ print(f"Rows: {{len({var_name})}}")
 print(f"CRS: {{{var_name}.crs}}")
 print(f"Columns: {{list({var_name}.columns)}}")
 print()
-# Show first 3 rows
-print({var_name}.head(3).to_string())
+# Show first 3 rows, without the coordinates (they swamp everything else)
+print({var_name}.drop(columns={var_name}.geometry.name).head(3).to_string(max_colwidth=60))
+print("Geometry types:", {var_name}.geom_type.value_counts().to_dict())
+print("Bounds:", [round(float(_b), 4) for _b in {var_name}.total_bounds])
 print()
 # Show unique values for key columns
 for col in [c for c in {var_name}.columns if c != 'geometry'][:6]:
     try:
         uniques = {var_name}[col].dropna().unique()
         if len(uniques) <= 10:
-            print(f"{{col}} unique values: {{list(uniques)}}")
+            print(f"{{col}} unique values: {{uniques.tolist()}}")
         else:
-            print(f"{{col}}: {{len(uniques)}} unique values, e.g.: {{list(uniques[:5])}}")
+            print(f"{{col}}: {{len(uniques)}} unique values, e.g.: {{uniques[:5].tolist()}}")
     except:
         pass
 """

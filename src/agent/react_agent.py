@@ -74,6 +74,7 @@ Args: {{"summary": "Analysis complete. Results saved to pred_results/"}}
 1. Start by calling list_files to see what data files are available.
 2. Load and inspect data (print columns, CRS, shape, head) before writing analysis code.
 3. Save all outputs to pred_results/ directory before calling finish().
+   Never write, move or delete files under dataset/ — it is the user's original data.
 4. NEVER use plt.show(). Always use plt.savefig('pred_results/<filename>.png', dpi=150, bbox_inches='tight') then plt.close(). plt.show() does NOT save the figure.
 
 ## Available Packages (ONLY use these)
@@ -107,6 +108,31 @@ def _link_dataset(data_dir: str, link: str) -> None:
             raise
     import _winapi
     _winapi.CreateJunction(data_dir, link)
+
+
+def _snapshot_dir(path: str, limit: int = 20000):
+    """{relative path: (size, mtime_ns)} for every file under `path`.
+
+    None when the folder is missing or too large to rescan every round.
+    """
+    if not os.path.isdir(path):
+        return None
+    snap = {}
+    for root, dirs, files in os.walk(path):
+        for fn in files:
+            # Files the system or GDAL writes beside the data on its own.
+            if fn.startswith(".") or fn in ("Thumbs.db", "desktop.ini") \
+                    or fn.endswith((".aux.xml", ".ovr")):
+                continue
+            fp = os.path.join(root, fn)
+            try:
+                st = os.stat(fp)
+            except OSError:
+                continue
+            snap[os.path.relpath(fp, path).replace(os.sep, "/")] = (st.st_size, st.st_mtime_ns)
+            if len(snap) > limit:
+                return None
+    return snap
 
 
 class AgentResult:
@@ -176,6 +202,15 @@ def _parse_action(response_text: str) -> Tuple[str, str, Dict[str, Any]]:
     thought = ""
     action_name = ""
     args = {}
+
+    # Labels written in markdown — `**Action:** execute`, `**Args**:` — are
+    # read as the plain labels. Only the label itself is touched.
+    # Only the part up to and including the Args label: what follows is
+    # arguments (often code) and is left exactly as written.
+    label = re.compile(r'(?m)^[ \t*_]*(Thought|Action|Args)[*_]*[ \t]*:[*_]*')
+    args_label = next((m for m in label.finditer(response_text) if m.group(1) == "Args"), None)
+    cut = args_label.end() if args_label else len(response_text)
+    response_text = label.sub(r'\1:', response_text[:cut]) + response_text[cut:]
     
     # Thought
     thought_match = re.search(r'Thought:\s*(.*?)(?=\nAction:|\Z)', response_text, re.DOTALL)
@@ -183,8 +218,11 @@ def _parse_action(response_text: str) -> Tuple[str, str, Dict[str, Any]]:
         thought = thought_match.group(1).strip()
     
     # Action
-    action_match = re.search(r'Action:\s*(\w+)', response_text)
-    if action_match:
+    # The tool name sits on the same line as the label. Letting the match run
+    # on to the next line turned `Action:` followed by `Args:` into a call to
+    # a tool named "Args".
+    action_match = re.search(r'(?m)(?:^|[ \t])Action:[ \t]*`?(\w+)', response_text)
+    if action_match and action_match.group(1) not in ("Args", "Thought", "Action"):
         action_name = action_match.group(1).strip()
     
     # Args — try progressively looser readings
@@ -332,6 +370,10 @@ class GISReActAgent:
         
         # Expose the project's data as dataset/
         _link_dataset(os.path.abspath(data_dir), os.path.join(work_dir, "dataset"))
+        # dataset/ is the user's own folder, not a copy. Remember what it holds
+        # so a step that writes into it is caught and reported.
+        self._data_snapshot = _snapshot_dir(os.path.abspath(data_dir))
+        self.input_changes = []
 
         sandbox = PythonSandbox(work_dir=work_dir, timeout=self.timeout,
                                 should_stop=should_stop)
@@ -362,6 +404,7 @@ class GISReActAgent:
         consecutive_same_tool = 0
         last_tool_fingerprint = ""
         self._recent_code_hashes = []
+        self._code_outcome = {}   # code hash -> did its last run succeed
         
         for round_num in range(1, self.max_rounds + 1):
             if should_stop and should_stop():
@@ -427,8 +470,12 @@ class GISReActAgent:
                 thought_short = thought[:80] + "..." if len(thought) > 80 else thought
                 print(f"\n  [{round_num:>2}] 💭 {thought_short}")
             
-            if not action_name:
+            missing_code = (action_name == "execute"
+                            and not (isinstance(args, dict) and str(args.get("code", "")).strip()))
+            if not action_name or missing_code:
                 # Unparseable reply: ask for the format again, but not forever.
+                # Nothing from it is executed — running the leftovers of a
+                # broken reply as Python only produces a confusing error.
                 if not hasattr(self, '_consecutive_parse_fails'):
                     self._consecutive_parse_fails = 0
                 self._consecutive_parse_fails += 1
@@ -437,10 +484,14 @@ class GISReActAgent:
                         print(f"       {self._consecutive_parse_fails} unparseable replies in a row, giving up")
                     break
                 
-                observation = ("⚠️ Format error: Could not parse Action. Please respond strictly in this format:\n"
+                what = ("execute() was called without any code"
+                        if missing_code else "Could not parse Action")
+                observation = (f"⚠️ Format error: {what}. Nothing was run. Please respond strictly in this format:\n"
                               "Thought: <your reasoning>\n"
                               "Action: <tool_name>\n"
-                              "Args: {<JSON arguments>}")
+                              "Args: {<JSON arguments>}\n"
+                              "Plain text labels (no ** or other markdown), the tool name on the Action line, "
+                              "and Args as one JSON object, e.g. {\"code\": \"print(1)\"}.")
                 history.append(("assistant", raw_text))
                 history.append(("user", f"Observation: {observation}"))
                 if self.verbose:
@@ -520,7 +571,9 @@ class GISReActAgent:
             
             # Repetition: same tool and arguments, round after round.
             if action_name == "execute" and isinstance(args, dict) and "code" in args:
-                code_lines = args['code'].strip().split('\n')[:5]
+                # The whole snippet: two snippets that only share their first
+                # lines (the usual imports) are different work.
+                code_lines = args['code'].strip().split('\n')
                 fingerprint = hash('\n'.join(line.strip() for line in code_lines))
             else:
                 fingerprint = hash((action_name, str(args)[:200]))
@@ -533,6 +586,7 @@ class GISReActAgent:
             
             # Repetition: the same code coming back within a short window.
             code_dedup_triggered = False
+            current_code_hash = None
             if action_name == "execute" and isinstance(args, dict) and "code" in args:
                 # Normalise away blank lines, indentation and comments.
                 raw_code = args['code']
@@ -544,6 +598,7 @@ class GISReActAgent:
                     self._recent_code_hashes = []
                 
                 dup_count = self._recent_code_hashes.count(code_hash)
+                current_code_hash = code_hash
                 self._recent_code_hashes.append(code_hash)
                 if len(self._recent_code_hashes) > 6:
                     self._recent_code_hashes = self._recent_code_hashes[-6:]
@@ -569,13 +624,19 @@ class GISReActAgent:
                     code_dedup_triggered = True
                     step_summary = ', '.join(f"R{rd['round']}:{rd['action']}" for rd in round_details[-5:])
                     
+                    if self._code_outcome.get(code_hash, False):
+                        what_to_do = (
+                            "That code already ran successfully. Move on to the NEXT step in your plan.\n"
+                            "Review the task instruction and your plan, then write code for the next uncompleted step.")
+                    else:
+                        what_to_do = (
+                            "That code FAILED when it ran before, and it would fail the same way again. "
+                            "Read the error in that earlier observation and change the approach.")
                     observation = (
                         f"⚠️ CODE DUPLICATE DETECTED: You submitted nearly identical code as a previous round. "
-                        f"This is the 2nd time — do NOT submit it again or the system will terminate.\n\n"
+                        f"It was not run again. This is the 2nd time — do NOT submit it again or the system will terminate.\n\n"
                         f"=== Your recent actions ===\n  {step_summary}\n\n"
-                        f"=== What you must do ===\n"
-                        f"You have ALREADY completed this step successfully. Move on to the NEXT step in your plan.\n"
-                        f"Review the task instruction and your plan, then write code for the next uncompleted step."
+                        f"=== What you must do ===\n{what_to_do}"
                     )
                     history.append(("assistant", raw_text))
                     history.append(("user", f"Observation: {observation}"))
@@ -629,25 +690,6 @@ class GISReActAgent:
                     print(f"       ⚠️ {consecutive_same_tool+1} consecutive same calls, forced interrupt")
                 continue
             
-            # Malformed execute args, e.g. {'{"code": "..."': 'value'} —
-            # reassemble the code from whatever came through.
-            if action_name == "execute" and "code" not in args and args:
-                all_text = ' '.join(str(k) + ' ' + str(v) for k, v in args.items())
-                code_extract = re.search(r'"code"\s*:\s*"(.*?)"', all_text, re.DOTALL)
-                if code_extract:
-                    args = {"code": code_extract.group(1).replace('\\n', '\n')}
-                else:
-                    code_parts = []
-                    for k, v in args.items():
-                        code_parts.append(str(k).strip('"\'{} '))
-                        if v and str(v).strip() != k:
-                            code_parts.append(str(v).strip('"\'{} '))
-                    combined = '\n'.join(p for p in code_parts if p)
-                    if len(combined) > 10:
-                        args = {"code": combined}
-                if self.verbose and "code" in args:
-                    print("       recovered code from malformed args")
-            
             if self.verbose:
                 args_short = str(args)[:60]
                 print(f"       🔧 {action_name}({args_short})")
@@ -680,8 +722,15 @@ class GISReActAgent:
                             "Before spatial operations (sjoin/clip/mask), you MUST first unify CRS using .to_crs() or rasterio.warp.reproject()!"
                         )
             
+            # Did the input data change under this step?
+            data_note = self._data_guard_check(data_dir)
+            if data_note:
+                observation += data_note
+
             # An error followed by a success is a self-correction.
             action_success = "❌" not in observation[:10]
+            if current_code_hash is not None:
+                self._code_outcome[current_code_hash] = action_success
             if last_action_failed and action_success:
                 self_corrections += 1
                 if self.verbose:
@@ -815,7 +864,34 @@ class GISReActAgent:
             self_corrections=self_corrections,
         )
         result.stopped = stopped
+        result.input_changes = list(self.input_changes)
         return result
+
+    def _data_guard_check(self, data_dir: str) -> str:
+        """Note for the model if the input folder changed since the last check."""
+        before = getattr(self, "_data_snapshot", None)
+        if before is None:
+            return ""
+        after = _snapshot_dir(os.path.abspath(data_dir))
+        if after is None:
+            return ""
+        changed = sorted(k for k in before.keys() & after.keys() if before[k] != after[k])
+        added = sorted(after.keys() - before.keys())
+        removed = sorted(before.keys() - after.keys())
+        self._data_snapshot = after
+        if not (changed or added or removed):
+            return ""
+        parts = []
+        for label, names in (("modified", changed), ("added", added), ("deleted", removed)):
+            if names:
+                shown = ", ".join(names[:5]) + (f" (+{len(names) - 5} more)" if len(names) > 5 else "")
+                parts.append(f"{label}: {shown}")
+                self.input_changes.extend(f"{label}: {n}" for n in names)
+        if self.verbose:
+            print(f"       [!] input data changed — {'; '.join(parts)}")
+        return ("\n\n⚠️ This step changed the input data in dataset/ (" + "; ".join(parts) + "). "
+                "That folder is the user's original data. Never write, move or delete files "
+                "under dataset/ — save every output to pred_results/.")
     
     def _validate_outputs(self, work_dir: str) -> str:
         """Report anything in pred_results/ that looks empty. '' if all fine."""
@@ -900,10 +976,36 @@ class GISReActAgent:
         if len(full_text) > self.context_chars:
             # Drop whole exchanges from the front until it fits, keeping the
             # task and at least the last few rounds.
+            # Rounds that listed or loaded the data are kept as long as
+            # possible: the column names, CRS and extents they report are what
+            # every later step relies on.
             header = parts[0]
-            tail = parts[1:]
-            while len(tail) > 14 and len(header) + sum(len(x) + 1 for x in tail) > self.context_chars:
-                tail = tail[2:]
-            full_text = header + "\n\n... (earlier steps omitted) ...\n\n" + "\n".join(tail)
+            rounds = [parts[i:i + 2] for i in range(1, len(parts) - 1, 2)]
+            closing = parts[-1]
+            pinned = [bool(re.search(r'(?m)^Action:[ \t]*`?(list_files|load_vector|load_raster)\b',
+                                     r[0].replace("**", "")))
+                      for r in rounds]
+
+            def size(rs):
+                return len(header) + sum(len(x) + 1 for r in rs for x in r) + len(closing)
+
+            keep = list(range(len(rounds)))
+            # Oldest unpinned rounds go first, then the oldest pinned ones;
+            # the last seven rounds always stay.
+            for want_pinned in (False, True):
+                i = 0
+                while size([rounds[k] for k in keep]) > self.context_chars and i < len(keep) - 7:
+                    if pinned[keep[i]] == want_pinned:
+                        keep.pop(i)
+                    else:
+                        i += 1
+            body = []
+            prev = -1
+            for k in keep:
+                if k != prev + 1:
+                    body.append("\n... (earlier steps omitted) ...\n")
+                body.extend(rounds[k])
+                prev = k
+            full_text = "\n".join([header] + body + [closing])
         
         return full_text

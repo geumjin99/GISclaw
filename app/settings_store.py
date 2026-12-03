@@ -20,9 +20,8 @@ Everything the user configures lives in ONE place on the mounted volume:
         settings.json   API keys + model registry + flags   (mode 0600)
         MEMORY.md       global user preferences, injected into every run
 
-Putting it under WORKSPACE (not the repo) means it survives `docker compose
-down`, image rebuilds and container recreation — the same reason project data
-lives there. Keys are never returned to the browser in full: the API hands back
+Putting it under WORKSPACE (not the application folder) means it survives
+reinstalls and upgrades — the same reason project data lives there. Keys are never returned to the browser in full: the API hands back
 `sk-…1234`-style masks and the real value only ever leaves this module towards
 the LLM engine.
 

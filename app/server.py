@@ -21,14 +21,14 @@ agent live over a project's data, and streams Thought/Action/Observation to the
 browser over SSE.
 
 Run (dev):   uvicorn app.server:app --host 0.0.0.0 --port 8765 --reload
-Run (docker): handled by Dockerfile / docker-compose.yml
+Run (desktop): desktop/launcher.py
 
 API keys are managed in the UI (Settings) and stored under
 <WORKSPACE>/.gisclaw/settings.json; the environment variables OPENAI_API_KEY,
 CLAUDE_API_KEY, DEEPSEEK_API_KEY, GEMINI_API_KEY still work as a fallback, so
 existing .env setups keep running unchanged.
-Workspace root comes from GISCLAW_WORKSPACE (default: <repo>/projects for dev,
-/workspace in Docker).
+Workspace root comes from GISCLAW_WORKSPACE (default: <repo>/projects for dev;
+the desktop launcher sets the user data folder).
 
 Durability: every run appends to the project's chat.jsonl (conversation, rebuilt
 by the UI on load) and JOURNAL.md (human-readable lab notebook), and the recent
@@ -43,7 +43,7 @@ import shutil
 import sys
 from datetime import datetime
 
-APP_VERSION = "2.0.1"
+APP_VERSION = "2.0.2"
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_ROOT)

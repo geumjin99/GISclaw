@@ -1,7 +1,6 @@
-# GISclaw product image — Python deps installed on top of the GDAL base image.
-# The heavy GIS libs (geopandas/rasterio/fiona/GDAL) come from the conda base
-# (see Dockerfile); this file is the pip layer: web server, cloud SDKs, and the
-# analysis packages the agent's generated code commonly needs.
+# Server-side Python dependencies: web server, cloud SDKs, and the analysis
+# packages the agent's generated code commonly needs. The desktop builds
+# install from desktop/requirements-desktop.txt.
 
 # --- Web server ---
 fastapi>=0.110

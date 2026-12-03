@@ -25,6 +25,7 @@ Design:
 import ctypes
 import io
 import os
+import re
 import sys
 import threading
 import time
@@ -108,6 +109,36 @@ def _raise_in_thread(thread: threading.Thread, exc_type) -> bool:
     return res == 1
 
 
+_WARNING_LINE = re.compile(r'^(\S.*?):\d+: (\w*Warning): (.*)$')
+
+
+def _split_warnings(stderr: str):
+    """([de-duplicated warnings], remaining stderr) from a snippet's stderr.
+
+    Python prints a warning as `file:line: Category: message` followed by the
+    offending source line, indented. Those pairs are pulled out so the model
+    sees them as warnings, not as an error.
+    """
+    warns, rest, skip_next = [], [], False
+    for line in (stderr or "").splitlines():
+        if skip_next:
+            skip_next = False
+            if line.startswith((" ", "\t")):
+                continue
+        if line.startswith("ResourceWarning: Enable tracemalloc"):
+            continue
+        m = _WARNING_LINE.match(line)
+        if m:
+            w = f"{m.group(2)}: {m.group(3).strip()}"
+            if w not in warns:
+                warns.append(w)
+            # Code run from a string (`<string>`) has no source line to echo.
+            skip_next = not m.group(1).startswith("<")
+            continue
+        rest.append(line)
+    return warns, "\n".join(rest)
+
+
 class ExecutionResult:
     """Result of a single code execution"""
     def __init__(self, stdout: str = "", stderr: str = "",
@@ -119,7 +150,7 @@ class ExecutionResult:
         self.new_vars = new_vars or {}  # {var_name: type_summary}
         self.execution_time = execution_time
     
-    def to_observation(self, max_stdout=800, max_stderr=600) -> str:
+    def to_observation(self, max_stdout=2500, max_stderr=600) -> str:
         """Convert to Agent-readable Observation text
         
         Key: stdout truncated from front, stderr from tail (stack trace tail has the real error)
@@ -137,8 +168,14 @@ class ExecutionResult:
                 stdout_display = stdout_display[:max_stdout] + "\n... (truncated)"
             parts.append(f"stdout:\n{stdout_display}")
         
-        if self.stderr.strip():
-            stderr_display = self.stderr.strip()
+        warns, errors = _split_warnings(self.stderr)
+        if warns:
+            shown = [w[:200] for w in warns[:5]]
+            more = f"\n  (+{len(warns) - 5} more)" if len(warns) > 5 else ""
+            parts.append("Warnings:\n" + "\n".join(f"  {w}" for w in shown) + more)
+
+        if errors.strip():
+            stderr_display = errors.strip()
             if len(stderr_display) > max_stderr:
                 # Key: truncate stderr from the end, keeping the real error message
                 stderr_display = "... (stack trace omitted)\n" + stderr_display[-max_stderr:]
@@ -190,7 +227,13 @@ plt.close('all')
 from shapely.geometry import Point, Polygon, MultiPolygon, box
 from shapely.ops import unary_union
 import warnings
-warnings.filterwarnings('ignore')
+# Library warnings (geographic CRS used for area, invalid values, ...) are
+# part of what the code did; show each once. Deprecation notices and
+# unclosed-resource notices are noise.
+warnings.simplefilter('default')
+for _cat in (DeprecationWarning, PendingDeprecationWarning, FutureWarning,
+             ResourceWarning, ImportWarning):
+    warnings.simplefilter('ignore', _cat)
 os.makedirs('pred_results', exist_ok=True)
 """
         # The working directory is process-wide, so it is borrowed for the
@@ -352,7 +395,9 @@ os.makedirs('pred_results', exist_ok=True)
                 cols = [c for c in obj.columns if c != 'geometry']
                 desc += f"\n  Columns: {', '.join(cols[:15])}"
                 if detailed and len(obj) > 0:
-                    desc += f"\n  First 3 rows:\n{obj.head(3).to_string()}"
+                    preview = obj.drop(columns=obj.geometry.name).head(3).to_string(max_colwidth=60)
+                    desc += f"\n  First 3 rows (geometry omitted):\n{preview}"
+                    desc += f"\n  Geometry types: {obj.geom_type.value_counts().to_dict()}"
                     # Show unique values for key columns
                     for col in cols[:5]:
                         try:
@@ -369,7 +414,7 @@ os.makedirs('pred_results', exist_ok=True)
                 desc = f"DataFrame, {len(obj)} rows, {len(obj.columns)} cols"
                 desc += f"\n  Columns: {', '.join(obj.columns[:15])}"
                 if detailed:
-                    desc += f"\n  First 3 rows:\n{obj.head(3).to_string()}"
+                    desc += f"\n  First 3 rows:\n{obj.head(3).to_string(max_colwidth=60)}"
                 return desc
             
             elif isinstance(obj, np.ndarray):
@@ -433,7 +478,10 @@ import matplotlib.pyplot as plt
 from shapely.geometry import Point, Polygon, MultiPolygon, box
 from shapely.ops import unary_union
 import warnings
-warnings.filterwarnings('ignore')
+warnings.simplefilter('default')
+for _cat in (DeprecationWarning, PendingDeprecationWarning, FutureWarning,
+             ResourceWarning, ImportWarning):
+    warnings.simplefilter('ignore', _cat)
 os.makedirs('pred_results', exist_ok=True)
 """
         return header + "\n\n" + "\n\n".join(self.code_history)

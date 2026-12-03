@@ -210,11 +210,13 @@ class OpenAIEngine:
                 text = "Thought: (empty response from model)\nAction: \nArgs: {}"
 
             # Trim at the first stop sequence.
+            # Only where a stop sequence begins a line: the same words inside
+            # code or a sentence are not the end of the reply.
             if needs_manual_stop and stop:
                 for stop_seq in stop:
-                    idx = text.find(stop_seq)
-                    if idx != -1:
-                        text = text[:idx].strip()
+                    m = re.search(r'(?m)^[ \t]*' + re.escape(stop_seq.lstrip("\n")), text)
+                    if m:
+                        text = text[:m.start()].strip()
                         break
 
             elapsed_ms = (time.time() - start) * 1000

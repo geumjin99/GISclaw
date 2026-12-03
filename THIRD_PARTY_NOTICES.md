@@ -73,11 +73,11 @@ Leaflet's own licence text ships inside `app/web/vendor/leaflet/leaflet.js`.
 
 ## 4. Python dependencies
 
-The container installs the open-source geospatial and ML stack from
-conda-forge and PyPI — GeoPandas, rasterio, Fiona, Shapely, pyproj, NumPy,
+The desktop application installs the open-source geospatial and ML stack from
+PyPI — GeoPandas, rasterio, Fiona, Shapely, pyproj, NumPy,
 pandas, SciPy, scikit-learn, matplotlib, and others. Each is distributed under
 its own licence (predominantly BSD-3-Clause, MIT, or Apache-2.0); see
-`app/requirements.txt` and the `Dockerfile` for the full list, and consult each
+`desktop/requirements-desktop.txt` for the full list, and consult each
 project for its licence text. GISclaw does not vendor or modify any of them.
 
 ---

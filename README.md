@@ -141,15 +141,7 @@ are fetched by GISclaw and kept in the data folder, so a key never reaches the
 page and areas you have viewed stay available offline. A built-in Natural Earth
 layer is always drawn underneath.
 
-### Docker, and from source
-
-The same application runs as a container, which keeps the model's code away
-from the rest of your machine:
-
-```bash
-git clone https://github.com/geumjin99/GISclaw.git && cd GISclaw
-docker compose up -d        # then open http://localhost:8765
-```
+### From source
 
 From a checkout, `bash install.sh` (macOS, Linux) or
 `powershell -ExecutionPolicy Bypass -File install.ps1` (Windows) builds the
@@ -272,14 +264,7 @@ GISclaw 在自己的窗口中打开。你产生的一切——项目、数据、
 
 「设置 → 地图」选择底图：Esri 街道 / 地形 / 卫星影像和 OpenTopoMap 免 key；MapTiler、Mapbox、Thunderforest 填 key；任何自定义 XYZ 模板；**MBTiles** 文件用于完全离线；或者不用底图。瓦片由 GISclaw 获取并保存在数据目录里，密钥不会进入页面，看过的区域断网后仍可显示。内置的 Natural Earth 图层始终绘制在最底层。
 
-### Docker 与源码
-
-同一个应用也可以作为容器运行，让模型写的代码与你机器上的其他内容隔离：
-
-```bash
-git clone https://github.com/geumjin99/GISclaw.git && cd GISclaw
-docker compose up -d        # 然后打开 http://localhost:8765
-```
+### 从源码构建
 
 在源码目录里，`bash install.sh`（macOS、Linux）或 `powershell -ExecutionPolicy Bypass -File install.ps1`（Windows）会在源码旁边构建桌面应用；`desktop/build_macos.sh` 与 `desktop/build_windows.ps1` 生成安装包；`pytest -q tests` 运行测试。
 
@@ -368,14 +353,7 @@ GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, �
 
 *설정 → 지도*에서 배경 지도를 고릅니다: Esri 도로·지형·위성 영상과 OpenTopoMap은 키 없이; MapTiler, Mapbox, Thunderforest는 키로; 직접 정한 XYZ 템플릿; 완전 오프라인용 **MBTiles** 파일; 또는 없음. 타일은 GISclaw가 가져와 데이터 폴더에 보관하므로 키가 페이지에 닿지 않고, 본 지역은 오프라인에서도 볼 수 있습니다. 내장 Natural Earth 레이어가 항상 아래에 그려집니다.
 
-### Docker, 그리고 소스에서
-
-같은 애플리케이션을 컨테이너로도 실행할 수 있으며, 그러면 모델의 코드가 컴퓨터의 나머지와 격리됩니다:
-
-```bash
-git clone https://github.com/geumjin99/GISclaw.git && cd GISclaw
-docker compose up -d        # 그다음 http://localhost:8765 을 엽니다
-```
+### 소스에서 빌드
 
 소스 폴더에서 `bash install.sh`(macOS, Linux) 또는 `powershell -ExecutionPolicy Bypass -File install.ps1`(Windows)는 소스 옆에 데스크톱 앱을 만들고, `desktop/build_macos.sh`와 `desktop/build_windows.ps1`는 설치 파일을 만듭니다. `pytest -q tests`는 테스트를 실행합니다.
 

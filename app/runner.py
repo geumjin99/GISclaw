@@ -79,7 +79,8 @@ Args: <arguments as JSON object>
    for distance/area operations.
 6. Schema-driven — read actual column names from data, don't hardcode.
 7. Visualization — plt.savefig() in the SAME execute() call. Never plt.show().
-8. Save ALL final outputs to pred_results/ before calling finish().
+8. Save ALL final outputs to pred_results/ before calling finish(). Never write,
+   move or delete files under dataset/ — it is the user's original data.
 9. After saving, verify: print(os.listdir('pred_results/'))
 
 ## Available Packages (these are installed; nothing else is)

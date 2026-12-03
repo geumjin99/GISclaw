@@ -70,14 +70,13 @@ Studio, vLLM) keeps the reasoning on your own hardware too, and nothing is sent
 to any provider. Small local models are noticeably weaker at planning a
 multi-step analysis than the hosted flagships, so read their work closely.
 
-## Installed without Docker, the code runs as you
+## The code runs as you
 
-GISclaw executes the Python the model writes. Inside the Docker container that
-code can reach only the mounted data folder. Installed directly on your
-computer — with `install.sh`, `install.ps1`, or the desktop application — it
-runs with your own permissions and can read, write and delete anything you
-can. Keep the work in projects you are prepared to lose, and prefer the Docker
-form for data or machines where that matters.
+GISclaw executes the Python the model writes, with your own permissions: it
+can read, write and delete anything you can. The agent is told to leave a
+project's data folder unchanged and is warned when a step changes it, but
+nothing prevents it. Keep a copy of data you cannot afford to lose, and keep
+GISclaw projects away from folders that matter.
 
 ## Costs are yours
 
