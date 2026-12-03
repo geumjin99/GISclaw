@@ -12,6 +12,14 @@ layers, the maps, the tables, and a written account of how it got there.
 </p>
 
 <p>
+<a href="https://github.com/geumjin99/GISclaw/releases/download/v2.0.2/GISclaw-2.0.2-macos-arm64.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS%20(Apple%20silicon)%20.dmg-000000.svg?style=for-the-badge&logo=apple&logoColor=white"></a>
+&nbsp;
+<a href="https://github.com/geumjin99/GISclaw/releases/download/v2.0.2/GISclaw-2.0.2-windows-x64-setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20.exe-0078D4.svg?style=for-the-badge&logo=windows&logoColor=white"></a>
+<br>
+<sub>Version 2.0.2 · <a href="https://github.com/geumjin99/GISclaw/releases">all releases</a></sub>
+</p>
+
+<p>
 <a href="https://github.com/geumjin99/GISclaw/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-macOS%20%C2%B7%20Windows-2f4f6d.svg"></a>
 <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/License-AGPL%20v3-informational.svg"></a>
 <a href="COMMERCIAL-LICENSE.md"><img alt="Commercial licence available" src="https://img.shields.io/badge/commercial%20licence-available-6E7B8B.svg"></a>
