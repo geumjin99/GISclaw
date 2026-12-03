@@ -17,6 +17,8 @@ layers, the maps, the tables, and a written account of how it got there.
 <a href="https://github.com/geumjin99/GISclaw/releases/download/v2.0.2/GISclaw-2.0.2-windows-x64-setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20.exe-0078D4.svg?style=for-the-badge&logo=windows&logoColor=white"></a>
 <br>
 <sub>Version 2.0.2 · <a href="https://github.com/geumjin99/GISclaw/releases">all releases</a></sub>
+<br>
+<sub>Manual (PDF): <a href="docs/manual/GISclaw-manual-en.pdf">English</a> · <a href="docs/manual/GISclaw-manual-zh.pdf">中文</a> · <a href="docs/manual/GISclaw-manual-ko.pdf">한국어</a></sub>
 </p>
 
 <p>
@@ -297,34 +299,34 @@ GISclaw 自行规划并编写分析代码，而规划来自语言模型。它可
 
 ### 설치
 
-[**Releases 페이지**](https://github.com/geumjin99/GISclaw/releases/latest)에서 시스템에 맞는 파일을 내려받습니다:
+[**Releases 페이지**](https://github.com/geumjin99/GISclaw/releases/latest)에서 시스템에 맞는 파일을 내려받는다:
 
 | | 파일 | 그다음 |
 |---|---|---|
-| **macOS** (Apple Silicon) | `GISclaw-<버전>-macos-arm64.dmg` | 열어서 **GISclaw**를 *응용 프로그램*으로 끌어다 놓습니다. 처음 실행할 때는 **오른쪽 클릭 → 열기**(macOS 15: *시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기*)로 여세요. 개발자 인증서로 서명되지 않은 빌드이기 때문입니다. |
-| **Windows** (64비트) | `GISclaw-<버전>-windows-x64-setup.exe` | 실행하면 사용자 계정 아래에 설치되며 관리자 권한이 필요 없고, 시작 메뉴에 GISclaw가 생깁니다. SmartScreen이 뜨면 **추가 정보 → 실행**을 누르세요. |
+| **macOS** (Apple Silicon) | `GISclaw-<버전>-macos-arm64.dmg` | 열어서 **GISclaw**를 *응용 프로그램*으로 끌어다 놓는다. 처음 실행할 때는 **오른쪽 클릭 → 열기**(macOS 15: *시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기*)로 연다. 개발자 인증서로 서명되지 않은 빌드이기 때문이다. |
+| **Windows** (64비트) | `GISclaw-<버전>-windows-x64-setup.exe` | 실행하면 사용자 계정 아래에 설치되며 관리자 권한이 필요 없고, 시작 메뉴에 GISclaw가 생긴다. SmartScreen이 뜨면 **추가 정보 → 실행**을 누른다. |
 
-GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, 데이터, 산출물, 실행 기록, 입력한 키 — 는 사용자 데이터 폴더(macOS `~/Library/Application Support/GISclaw`, Windows `%LOCALAPPDATA%\GISclaw`)에 있고 프로그램 안에는 없으므로, 업데이트는 새 버전을 덮어 설치하면 됩니다.
+GISclaw는 자체 창으로 열린다. 만든 것 전부 — 프로젝트, 데이터, 산출물, 실행 기록, 입력한 키 — 는 사용자 데이터 폴더(macOS `~/Library/Application Support/GISclaw`, Windows `%LOCALAPPDATA%\GISclaw`)에 있고 프로그램 안에는 없으므로, 업데이트는 새 버전을 덮어 설치하면 된다.
 
-인터페이스는 **English, 中文, 한국어**를 지원합니다. 메뉴 막대 오른쪽 끝의 언어 버튼으로 바꾸며, 선택은 기억됩니다.
+인터페이스는 **English, 中文, 한국어**를 지원한다. 메뉴 막대 오른쪽 끝의 언어 버튼으로 바꾸며, 선택은 기억된다.
 
 ### 처음 실행
 
-1. **모델.** *설정 → API 키*에서 사용하는 제공자의 키 — OpenAI, Anthropic, DeepSeek, Google, 또는 OpenAI 호환 엔드포인트 — 를 붙여넣고 **테스트**를 누릅니다. 키는 이 컴퓨터에만 저장됩니다.
-   모든 것을 내 하드웨어에 두고 싶다면 *설정 → 로컬 모델*에서 Ollama, LM Studio, vLLM 중 하나를 고르고 **연결**을 누른 뒤 서버가 제공하는 모델을 추가하세요. 제공자에게 아무것도 보내지 않고 요금도 없습니다. 이 패널은 각 모델의 크기와 컨텍스트 길이를 보여 주고, 한 번의 실행에 부족할 만큼 컨텍스트가 작으면 경고합니다 — 로컬 모델이 "말이 없어지는" 가장 흔한 이유입니다.
-2. **프로젝트.** *프로젝트 → 새 프로젝트*, 그다음 *데이터 추가*: 컴퓨터 어디서든 파일을 고르거나 끌어다 놓습니다. Shapefile, GeoJSON, GeoPackage, GeoTIFF, CSV, NetCDF — 원본 형식 그대로 읽습니다.
-3. **질문.** 오른쪽 입력창에 원하는 분석을 적고 **실행**을 누릅니다. 추론이 펼쳐지는 것을 지켜보거나, 접어 두고 답만 기다리세요.
+1. **모델.** *설정 → API 키*에서 사용하는 제공자의 키 — OpenAI, Anthropic, DeepSeek, Google, 또는 OpenAI 호환 엔드포인트 — 를 붙여넣고 **테스트**를 누른다. 키는 이 컴퓨터에만 저장된다.
+   모든 것을 내 하드웨어에 두고 싶다면 *설정 → 로컬 모델*에서 Ollama, LM Studio, vLLM 중 하나를 고르고 **연결**을 누른 뒤 서버가 제공하는 모델을 추가한다. 제공자에게 아무것도 보내지 않고 요금도 없다. 이 패널은 각 모델의 크기와 컨텍스트 길이를 보여 주고, 한 번의 실행에 부족할 만큼 컨텍스트가 작으면 경고한다 — 로컬 모델이 "말이 없어지는" 가장 흔한 이유이다.
+2. **프로젝트.** *프로젝트 → 새 프로젝트*, 그다음 *데이터 추가*: 컴퓨터 어디서든 파일을 고르거나 끌어다 놓는다. Shapefile, GeoJSON, GeoPackage, GeoTIFF, CSV, NetCDF — 원본 형식 그대로 읽는다.
+3. **질문.** 오른쪽 입력창에 원하는 분석을 적고 **실행**을 누른다. 추론이 펼쳐지는 것을 지켜보거나, 접어 두고 답만 기다린다.
 
 <div align="center">
   <img src="docs/screenshots/02-map-vectors.png" width="100%" alt="지도 위의 프로젝트 데이터">
-  <p><sub>지도 위의 레이어, 왼쪽의 프로젝트 트리, 오른쪽의 대화. 레이어를 오른쪽 클릭하면 심볼, 속성 테이블, 확대를 열 수 있습니다.</sub></p>
+  <p><sub>지도 위의 레이어, 왼쪽의 프로젝트 트리, 오른쪽의 대화. 레이어를 오른쪽 클릭하면 심볼, 속성 테이블, 확대를 열 수 있다.</sub></p>
 </div>
 
-### 실행은 이렇게 진행됩니다
+### 실행은 이렇게 진행된다
 
-에이전트는 라운드 단위로 일합니다. 손대기 전에 데이터를 읽고 — 피처 수, 도형 유형, 좌표계, 실제 열 이름 — 전체 경로를 계획한 뒤에야 계산합니다. 표준 작업(재투영, 버퍼, 클립, 오버레이, 조인, 존 통계, 지형, 보간)은 **28개의 결정적 연산**으로 이루어진 도구 상자를 거치고, 어떤 연산도 다루지 않는 부분에만 코드를 씁니다. 끝내기 전에 숫자를 점검합니다: 그럴듯한 개수인지, 값이 관측 범위 안에 있는지, 조인이 실제로 맞았는지.
+에이전트는 라운드 단위로 일한다. 손대기 전에 데이터를 읽고 — 피처 수, 도형 유형, 좌표계, 실제 열 이름 — 전체 경로를 계획한 뒤에야 계산한다. 표준 작업(재투영, 버퍼, 클립, 오버레이, 조인, 존 통계, 지형, 보간)은 **28개의 결정적 연산**으로 이루어진 도구 상자를 거치고, 어떤 연산도 다루지 않는 부분에만 코드를 쓴다. 끝내기 전에 숫자를 점검한다: 그럴듯한 개수인지, 값이 관측 범위 안에 있는지, 조인이 실제로 맞았는지.
 
-모든 실행은 실행된 코드, 전체 추적, 산출물을 디스크에 남깁니다. **중지**는 실행을 단계 중간에 끊고, 창을 닫아도 진행 중인 실행은 계속되며 다시 열면 그 자리에 있습니다.
+모든 실행은 실행된 코드, 전체 추적, 산출물을 디스크에 남긴다. **중지**는 실행을 단계 중간에 끊고, 창을 닫아도 진행 중인 실행은 계속되며 다시 열면 그 자리에 있다.
 
 <div align="center">
   <img src="docs/screenshots/06-conversation.png" width="100%" alt="실행 중의 대화">
@@ -333,7 +335,7 @@ GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, �
 ### 프로젝트가 남기는 것
 
 - **대화**와 **저널** — 모든 실행, 무엇을 물었고 무엇이 나왔는지.
-- **요약 로그** — 실행마다 모델이 쓴 한 단락이 에이전트에게 다시 주어져, 몇 달 된 프로젝트도 맥락을 유지합니다.
+- **요약 로그** — 실행마다 모델이 쓴 한 단락이 에이전트에게 다시 주어져, 몇 달 된 프로젝트도 맥락을 유지한다.
 - 이전 실행의 **재생**, 코드와 함께.
 - 보관, zip으로 내보내기, 이름 바꾸기, 삭제 — 프로젝트의 오른쪽 클릭 메뉴에서.
 
@@ -343,7 +345,7 @@ GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, �
 
 ### 도구 상자
 
-에이전트가 쓰는 28개 연산을 대화 상자에서: 프로젝트에서 입력을 고르고 매개변수를 정한 뒤 **실행**하면 API 비용 없이 바로 돌아가고, **대화에 넣기**를 누르면 더 큰 요청의 일부로 에이전트에게 넘어갑니다.
+에이전트가 쓰는 28개 연산을 대화 상자에서: 프로젝트에서 입력을 고르고 매개변수를 정한 뒤 **실행**하면 API 비용 없이 바로 돌아가고, **대화에 넣기**를 누르면 더 큰 요청의 일부로 에이전트에게 넘어간다.
 
 <div align="center">
   <img src="docs/screenshots/08-toolbox.png" width="100%" alt="도구 상자">
@@ -351,7 +353,7 @@ GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, �
 
 ### 스킬과 상시 선호
 
-**스킬**은 폴더 — `SKILL.md`와 참고 파일 — 로, 에이전트에게 방법론을 줍니다. 두 개가 내장되어 있습니다: 약 1,800회의 통제 실험에서 추출한 작업 규율, 그리고 흔한 분석의 워크플로 레시피. 직접 만든 것도 가져올 수 있으며 번들 구조는 Claude Code 스킬과 같습니다. **메모리**에는 모든 프로젝트에 적용되는 선호 — 기본 좌표계, 지도 규칙, 산출물 규칙 — 를 둡니다.
+**스킬**은 폴더 — `SKILL.md`와 참고 파일 — 로, 에이전트에게 방법론을 준다. 두 개가 내장되어 있다: 약 1,800회의 통제 실험에서 추출한 작업 규율, 그리고 흔한 분석의 워크플로 레시피. 직접 만든 것도 가져올 수 있으며 번들 구조는 Claude Code 스킬과 같다. **메모리**에는 모든 프로젝트에 적용되는 선호 — 기본 좌표계, 지도 규칙, 산출물 규칙 — 를 둔다.
 
 <div align="center">
   <img src="docs/screenshots/09-skills.png" width="100%" alt="스킬">
@@ -359,22 +361,22 @@ GISclaw는 자체 창으로 열립니다. 만든 것 전부 — 프로젝트, �
 
 ### 지도
 
-*설정 → 지도*에서 배경 지도를 고릅니다: Esri 도로·지형·위성 영상과 OpenTopoMap은 키 없이; MapTiler, Mapbox, Thunderforest는 키로; 직접 정한 XYZ 템플릿; 완전 오프라인용 **MBTiles** 파일; 또는 없음. 타일은 GISclaw가 가져와 데이터 폴더에 보관하므로 키가 페이지에 닿지 않고, 본 지역은 오프라인에서도 볼 수 있습니다. 내장 Natural Earth 레이어가 항상 아래에 그려집니다.
+*설정 → 지도*에서 배경 지도를 고른다: Esri 도로·지형·위성 영상과 OpenTopoMap은 키 없이; MapTiler, Mapbox, Thunderforest는 키로; 직접 정한 XYZ 템플릿; 완전 오프라인용 **MBTiles** 파일; 또는 없음. 타일은 GISclaw가 가져와 데이터 폴더에 보관하므로 키가 페이지에 닿지 않고, 본 지역은 오프라인에서도 볼 수 있다. 내장 Natural Earth 레이어가 항상 아래에 그려진다.
 
 ### 소스에서 빌드
 
-소스 폴더에서 `bash install.sh`(macOS, Linux) 또는 `powershell -ExecutionPolicy Bypass -File install.ps1`(Windows)는 소스 옆에 데스크톱 앱을 만들고, `desktop/build_macos.sh`와 `desktop/build_windows.ps1`는 설치 파일을 만듭니다. `pytest -q tests`는 테스트를 실행합니다.
+소스 폴더에서 `bash install.sh`(macOS, Linux) 또는 `powershell -ExecutionPolicy Bypass -File install.ps1`(Windows)는 소스 옆에 데스크톱 앱을 만들고, `desktop/build_macos.sh`와 `desktop/build_windows.ps1`는 설치 파일을 만든다. `pytest -q tests`는 테스트를 실행한다.
 
 ### 연구 논문과의 관계
 
-[arXiv:2603.26845](https://doi.org/10.48550/arXiv.2603.26845)의 시스템은 통제 실험을 위한 벤치마크 하니스이고, 이 애플리케이션은 그 에이전트 코어 위에 다시 만들어져 이후 크게 달라졌습니다. 논문의 결과는 고정된 커밋의 하니스에서 나왔으며 `paper-v2` 브랜치(태그 `v2-gsis-submission`)에 보존되어 있습니다. 재현 작업은 그 산출물을 쓰세요. 인용 형식은 위 영어 절에 있습니다.
+[arXiv:2603.26845](https://doi.org/10.48550/arXiv.2603.26845)의 시스템은 통제 실험을 위한 벤치마크 하니스이고, 이 애플리케이션은 그 에이전트 코어 위에 다시 만들어져 이후 크게 달라졌다. 논문의 결과는 고정된 커밋의 하니스에서 나왔으며 `paper-v2` 브랜치(태그 `v2-gsis-submission`)에 보존되어 있다. 재현 작업은 그 산출물을 쓴다. 인용 형식은 위 영어 절에 있다.
 
-함께 제공되는 예제 데이터에는 별도의 인용 요건이 있습니다 — [`examples/urban-heat-madison/README.md`](examples/urban-heat-madison/README.md).
+함께 제공되는 예제 데이터에는 별도의 인용 요건이 있다 — [`examples/urban-heat-madison/README.md`](examples/urban-heat-madison/README.md).
 
 ### 결과를 믿기 전에
 
-GISclaw는 분석 코드를 스스로 계획하고 작성하며, 그 계획은 언어 모델에서 나옵니다. 틀릴 수 있고, 자신 있게 틀릴 수도 있습니다. 내장 규율은 전형적인 실패를 줄이지만 없애지는 못합니다. 모든 실행은 코드와 추적을 디스크에 남기므로 검토할 수 있습니다 — 검토하고, 산출물을 결론이 아니라 전문가 검토용 초안으로 다루세요. 호스팅 모델을 쓰면 데이터에 대한 설명이 컴퓨터 밖으로 나가고, 로컬 모델을 쓰면 아무것도 나가지 않습니다. 데스크톱 앱으로 설치하면 모델의 코드가 내 권한으로 실행됩니다. 전문은 [`DISCLAIMER.md`](DISCLAIMER.md)에 있습니다.
+GISclaw는 분석 코드를 스스로 계획하고 작성하며, 그 계획은 언어 모델에서 나온다. 틀릴 수 있고, 자신 있게 틀릴 수도 있다. 내장 규율은 전형적인 실패를 줄이지만 없애지는 못한다. 모든 실행은 코드와 추적을 디스크에 남기므로 검토할 수 있다 — 검토하고, 산출물을 결론이 아니라 전문가 검토용 초안으로 다룬다. 호스팅 모델을 쓰면 데이터에 대한 설명이 컴퓨터 밖으로 나가고, 로컬 모델을 쓰면 아무것도 나가지 않는다. 데스크톱 앱으로 설치하면 모델의 코드가 내 권한으로 실행된다. 전문은 [`DISCLAIMER.md`](DISCLAIMER.md)에 있다.
 
 ### 라이선스
 
-저작권 (C) 2026 Han Jinzhen. GISclaw는 **GNU Affero General Public License v3.0 이상**의 자유 소프트웨어입니다([`LICENSE`](LICENSE), [`COPYRIGHT`](COPYRIGHT)). 상업적 용도를 포함해 무엇에든 무료로 쓸 수 있습니다. 수정한 버전을 배포하거나 다른 사람이 쓰는 네트워크 서비스로 운영한다면, 그 사용자에게 같은 라이선스로 소스를 제공해야 합니다. 다른 방식이 필요하면 저작권자에게 **상업 라이선스**를 받을 수 있습니다: [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
+저작권 (C) 2026 Han Jinzhen. GISclaw는 **GNU Affero General Public License v3.0 이상**의 자유 소프트웨어이다([`LICENSE`](LICENSE), [`COPYRIGHT`](COPYRIGHT)). 상업적 용도를 포함해 무엇에든 무료로 쓸 수 있다. 수정한 버전을 배포하거나 다른 사람이 쓰는 네트워크 서비스로 운영한다면, 그 사용자에게 같은 라이선스로 소스를 제공해야 한다. 다른 방식이 필요하면 저작권자에게 **상업 라이선스**를 받을 수 있다: [`COMMERCIAL-LICENSE.md`](COMMERCIAL-LICENSE.md).
